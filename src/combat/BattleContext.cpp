@@ -30,6 +30,9 @@ void BattleContext::init(const GameContext &gc, MonsterEncounter encounterToInit
     cardRandomRng = startRandom;
     miscRng = gc.miscRng;
     potionRng = gc.potionRng;
+    for (std::uint64_t slot = 0; slot < potionRolls.size(); ++slot) {
+        potionRolls[slot] = Random(Random::murmurHash3(gc.seed + gc.floorNum + (slot + 1) * 0x9E3779B97F4A7C15ULL));
+    }
 
     ascension = gc.ascension;
     outcome = Outcome::UNDECIDED;
@@ -3380,6 +3383,8 @@ void BattleContext::discardPotion(int idx) {
 void BattleContext::drinkPotion(int idx, int target) {
     const bool hasBark = player.hasRelic<R::SACRED_BARK>();
     const Potion p = potions[idx];
+    Random &rolls = fixedPotionRolls ? potionRolls[idx] : cardRandomRng;
+    Random &brewRolls = fixedPotionRolls ? potionRolls[idx] : potionRng;
 
     // Search actions enforce this too, but keep direct simulator callers from
     // consuming a potion or escaping through an impossible boss transition.
@@ -3406,7 +3411,7 @@ void BattleContext::drinkPotion(int idx, int target) {
             break;
 
         case Potion::ATTACK_POTION:
-            Actions::DiscoveryAction(*this, CardType::ATTACK, hasBark ? 2 : 1);
+            Actions::DiscoveryAction(*this, CardType::ATTACK, hasBark ? 2 : 1, rolls);
             break;
 
         case Potion::BLESSING_OF_THE_FORGE:
@@ -3429,7 +3434,7 @@ void BattleContext::drinkPotion(int idx, int target) {
             break;
 
         case Potion::COLORLESS_POTION:
-            Actions::DiscoveryAction(*this, CardType::STATUS, hasBark ? 2 : 1); // status card type is being used to indicate colorless
+            Actions::DiscoveryAction(*this, CardType::STATUS, hasBark ? 2 : 1, rolls); // status card type is being used to indicate colorless
             break;
 
         case Potion::CULTIST_POTION:
@@ -3447,7 +3452,7 @@ void BattleContext::drinkPotion(int idx, int target) {
         case Potion::DISTILLED_CHAOS: {
             const auto cardsToPlay = hasBark ? 6 : 3;
             for (int i = 0; i < cardsToPlay; ++i) {
-                Actions::PlayTopCard(*this, monsters.getRandomMonsterIdx(cardRandomRng), false);
+                Actions::PlayTopCard(*this, monsters.getRandomMonsterIdx(rolls), false);
             }
             break;
         }
@@ -3466,7 +3471,7 @@ void BattleContext::drinkPotion(int idx, int target) {
 
         case Potion::ENTROPIC_BREW: {
             for (int i = 0; i < potionCapacity; ++i) {
-                Potion randomPotion = returnRandomPotion(potionRng, player.cc, true);
+                Potion randomPotion = returnRandomPotion(brewRolls, player.cc, true);
                 obtainPotion(randomPotion);
             }
             break;
@@ -3537,7 +3542,7 @@ void BattleContext::drinkPotion(int idx, int target) {
 
         case Potion::POWER_POTION:
             haveUsedDiscoveryAction = true;
-            Actions::DiscoveryAction(*this, CardType::POWER, hasBark ? 2 : 1);
+            Actions::DiscoveryAction(*this, CardType::POWER, hasBark ? 2 : 1, rolls);
             break;
 
         case Potion::REGEN_POTION:
@@ -3545,7 +3550,7 @@ void BattleContext::drinkPotion(int idx, int target) {
             break;
 
         case Potion::SKILL_POTION:
-            Actions::DiscoveryAction(*this, CardType::SKILL, hasBark ? 2 : 1);
+            Actions::DiscoveryAction(*this, CardType::SKILL, hasBark ? 2 : 1, rolls);
             break;
 
         case Potion::SMOKE_BOMB:
