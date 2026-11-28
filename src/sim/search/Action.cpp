@@ -489,8 +489,10 @@ search::TransitionEffects search::Action::execute(BattleContext &bc) const {
         const auto state = [](const Random &rng) {
             return std::make_tuple(rng.counter, rng.seed0, rng.seed1);
         };
-        return std::array{state(bc.aiRng), state(bc.cardRandomRng), state(bc.miscRng),
-                          state(bc.monsterHpRng), state(bc.potionRng), state(bc.shuffleRng)};
+        auto states = std::vector{state(bc.aiRng), state(bc.cardRandomRng), state(bc.miscRng),
+                                  state(bc.monsterHpRng), state(bc.potionRng), state(bc.shuffleRng)};
+        for (const auto &rng : bc.potionRolls) states.push_back(state(rng));
+        return states;
     };
     const auto beforeRng = rngState();
     const auto beforeHidden = bc.hiddenInformationAccesses;

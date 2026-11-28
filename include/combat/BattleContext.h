@@ -77,6 +77,12 @@ namespace sts {
         Random monsterHpRng;
         Random potionRng;
         Random shuffleRng;
+        // One stream per potion slot, seeded once per fight and used only by the potion drunk from that slot
+        // (Discovery offers, Distilled Chaos targets, Entropic Brew results). A potion then gives the same
+        // result whenever it is drunk, which the real game does not do: see fixedPotionRolls.
+        std::array<Random, 5> potionRolls;
+        // Off: potions draw from cardRandomRng and potionRng, as in the game.
+        inline static bool fixedPotionRolls = true;
 
         int ascension = 0;
         Outcome outcome = Outcome::UNDECIDED;
@@ -120,7 +126,7 @@ namespace sts {
             visit(s.encounter); visit(s.loopCount); visit(s.energyWasted); visit(s.cardsDrawn);
             visit(s.hiddenInformationAccesses);
             visit(s.aiRng); visit(s.cardRandomRng); visit(s.miscRng); visit(s.monsterHpRng); visit(s.potionRng);
-            visit(s.shuffleRng);
+            visit(s.shuffleRng); visit(s.potionRolls);
             visit(s.ascension); visit(s.outcome); visit(s.unsupportedEffectKind); visit(s.unsupportedEffectId);
             visit(s.inputState); visit(s.cardSelectInfo); visit(s.monsterTurnIdx); visit(s.isBattleOver);
             visit(s.escapedCombat); visit(s.endTurnRequested); visit(s.endTurnAfterCurrentCard); visit(s.turnHasEnded);

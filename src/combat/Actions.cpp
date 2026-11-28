@@ -494,9 +494,13 @@ void Actions::PutRandomCardsInDrawPile(BattleContext& bc, CardType type, int cou
 }
 
 void Actions::DiscoveryAction(BattleContext& bc, CardType type, int amount) {
+    DiscoveryAction(bc, type, amount, bc.cardRandomRng);
+}
+
+void Actions::DiscoveryAction(BattleContext& bc, CardType type, int amount, Random& rng) {
     if (bc.outcome != Outcome::UNDECIDED) return;
     bc.haveUsedDiscoveryAction = true;
-    bc.openDiscoveryScreen(sts::generateDiscoveryCards(bc.cardRandomRng, bc.player.cc, type), amount);
+    bc.openDiscoveryScreen(sts::generateDiscoveryCards(rng, bc.player.cc, type), amount);
 }
 
 void Actions::InfernalBladeAction(BattleContext& bc) {

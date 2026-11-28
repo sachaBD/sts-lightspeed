@@ -12,6 +12,7 @@
 #include "constants/MonsterStatusEffects.h"
 #include "constants/Cards.h"
 #include "constants/Potions.h"
+#include "game/Random.h"
 
 #include "combat/InputState.h"
 #include "combat/CardSelectInfo.h"
@@ -127,6 +128,7 @@ namespace sts {
         static void MakeRandomCardInHand(BattleContext& bc, CardType type, int count, bool zeroCost=false);
         static void MakeRandomCommonCardInHand(BattleContext& bc, int count);
         static void DiscoveryAction(BattleContext& bc, CardType type, int amount); // attack potion, skill potion
+        static void DiscoveryAction(BattleContext& bc, CardType type, int amount, Random& rng); // offers drawn from rng
         static void InfernalBladeAction(BattleContext& bc);
         static void JackOfAllTradesAction(BattleContext& bc, bool upgraded);
         static void TransmutationAction(BattleContext& bc, bool upgraded, int energy, bool useEnergy);
