@@ -12,6 +12,7 @@
 #ifndef STS_AI_PLAYER_H
 #define STS_AI_PLAYER_H
 
+#include <algorithm>
 #include <iostream>
 #include <vector>
 #include <array>
@@ -367,7 +368,7 @@ namespace sts {
                 return;
 
             case PS::DEXTERITY:
-                dexterity += amount;
+                dexterity = std::clamp(dexterity + amount, -999, 999);
                 return;
 
             case PS::FOCUS:
@@ -375,7 +376,7 @@ namespace sts {
                 return;
 
             case PS::STRENGTH:
-                strength += amount;
+                strength = std::clamp(strength + amount, -999, 999);
                 return;
 
             default:
@@ -446,11 +447,11 @@ namespace sts {
         }
 
         if (s == PlayerStatus::STRENGTH) {
-            strength += amount;
+            strength = std::clamp(strength + amount, -999, 999);
             return;
         }
         if (s == PlayerStatus::DEXTERITY) {
-            dexterity += amount;
+            dexterity = std::clamp(dexterity + amount, -999, 999);
             return;
         }
         if (s == PlayerStatus::FOCUS) {

@@ -2,6 +2,7 @@
 // Created by gamerpuppy on 7/5/2021.
 //
 
+#include <algorithm>
 #include "combat/Monster.h"
 
 #include "game/Random.h"
@@ -277,7 +278,7 @@ void Monster::heal(int amount) {
 }
 
 void Monster::addBlock(int amount) {
-    block += amount;
+    block = std::min(999, block + std::min(amount, 999));
 }
 
 void Monster::die(BattleContext &bc) {
@@ -595,7 +596,7 @@ int Monster::calculateDamageToPlayer(const BattleContext &bc, int baseDamage) co
         damage = std::min(damage, static_cast<float>(1));
     }
 
-    return std::max(static_cast<int>(std::floor(damage)), 0);
+    return std::clamp(static_cast<int>(std::floor(std::min(damage, 999.0f))), 0, 999);
 }
 
 void Monster::attackPlayerHelper(BattleContext &bc, int baseDamage, int times) {

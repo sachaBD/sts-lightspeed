@@ -2,6 +2,7 @@
 // Created by gamerpuppy on 7/4/2021.
 //
 
+#include <algorithm>
 #include "combat/BattleContext.h"
 #include "game/GameContext.h"
 #include "game/Game.h"
@@ -3849,7 +3850,7 @@ int BattleContext::calculateCardDamage(const CardInstance &card, int targetIdx, 
         damage = std::max(damage, 1.0f);
     }
 
-    return std::max(0, static_cast<int>(damage));
+    return std::clamp(static_cast<int>(std::min(damage, 999.0f)), 0, 999);  // damage per hit caps at 999
 }
 
 int BattleContext::calculateCardBlock(int baseBlock) const {
