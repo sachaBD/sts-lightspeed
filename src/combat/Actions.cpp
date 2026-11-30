@@ -113,7 +113,7 @@ void Actions::HealPlayer(BattleContext& bc, int amount) {
 
 void Actions::MonsterGainBlock(BattleContext& bc, int idx, int amount) {
     if (bc.outcome != Outcome::UNDECIDED) return;
-    bc.monsters.arr[idx].block += amount;
+    bc.monsters.arr[idx].addBlock(amount);
 }
 
 void Actions::RollMove(BattleContext& bc, int monsterIdx) {

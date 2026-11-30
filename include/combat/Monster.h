@@ -5,6 +5,7 @@
 #ifndef STS_ML_MONSTER_H
 #define STS_ML_MONSTER_H
 
+#include <algorithm>
 #include <functional>
 #include <random>
 #include <map>
@@ -301,7 +302,7 @@ namespace sts {
         }
 
         if (s == MonsterStatus::STRENGTH) {
-            strength -= amount;
+            strength = std::clamp(strength - amount, -999, 999);
             return;
         }
 
@@ -362,7 +363,7 @@ namespace sts {
                 return;
 
             case MonsterStatus::STRENGTH:
-                strength += amount;
+                strength = std::clamp(strength + amount, -999, 999);
                 setHasStatus<s>(true);
                 return;
 
@@ -548,7 +549,7 @@ namespace sts {
                 return;
 
             case MonsterStatus::STRENGTH:
-                strength += amount;
+                strength = std::clamp(strength + amount, -999, 999);
                 return;
 
             case MS::ANGRY:
